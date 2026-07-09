@@ -18,8 +18,13 @@ import java.util.Map;
 @RequestMapping("/api/departamento")
 public class DepartamentosController {
 
-    @Autowired
-    private DepartamentosService service;
+
+    //FORMA RECOMENDADA DE INYECTAR UN SERVICIO
+    private final DepartamentosService service;
+
+    public DepartamentosController(DepartamentosService service) {
+        this.service = service;
+    }
 
     @PostMapping
     public ResponseEntity<ApiResponse<DepartamentosDTO>> nuevoDepartamento(@Valid @RequestBody DepartamentosDTO json){
@@ -40,18 +45,47 @@ public class DepartamentosController {
     }
 
     @GetMapping
-    public ResponseEntity<List<DepartamentosDTO>> obtenerDepartamentos(){
+    public ResponseEntity<ApiResponse<List<DepartamentosDTO>>> obtenerDepartamentos(){
         try{
             List<DepartamentosDTO> listaDTO = service.listarTodos();
-            if (listaDTO == null || listaDTO.isEmpty()){
-                ResponseEntity.badRequest().body(Map.of(
-                        "status", "No hay departamentos registrados"
-                ));
+            if (listaDTO != null){
+            ApiResponse<List<DepartamentosDTO>> respuestaExitosa = new ApiResponse<>(true, "Se obtuvieron los datos", listaDTO);
+
+            return ResponseEntity.ok(respuestaExitosa);
             }
-            return ResponseEntity.ok(listaDTO);
+            ApiResponse<List<DepartamentosDTO>> resouestanoData = new ApiResponse<>(true, "no hay datos por mostrar", null);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(resouestanoData);
         }catch (Exception e){
             log.info("No hay departamentos registrados");
-            throw new RuntimeException("No hay datos");
+            e.printStackTrace();
+            ApiResponse<DepartamentosDTO> respuestaError = new ApiResponse<>(false,"No se pudo obtener datos" , null);
+
+            ApiResponse<List<DepartamentosDTO>> respuestaErorr = new ApiResponse<>(false, "No se pudo completar el proceso", null);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(respuestaErorr);
         }
+
+
     }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<DepartamentosDTO>> obtenerDepartamentosPorId(@PathVariable Long id){
+        try{
+            DepartamentosDTO DTO = service.buscarDepartamento(id);
+            if (DTO != null ){
+               //armar la repsuesta utilizando APIresponse
+                ApiResponse<DepartamentosDTO> respuestaExistosa = new ApiResponse<>(true, "Dato encontrado", DTO);
+                return ResponseEntity.ok(respuestaExistosa);
+            }
+            ApiResponse<DepartamentosDTO> noEncontrada = new ApiResponse<>(false, "Datps mp emcpmtradps", null);
+
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(noEncontrada);
+
+        }catch (Exception e){
+            log.info("No hay departamentos registrados");
+           e.printStackTrace();
+           ApiResponse<DepartamentosDTO> respuestaError = new ApiResponse<>(false,"No se pudo completar la busqueda del id" + id, null);
+           return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(respuestaError);
+        }
+
+}
 }
