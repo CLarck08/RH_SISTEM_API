@@ -31,10 +31,13 @@ public class DepartamentosController {
         try{
             //Creamos un objeto DTO porque el service.insertarDatos retornará un objeto de tipo DepartamentosDTO
             DepartamentosDTO objDTO = service.insertarDatos(json);
+
             if (objDTO == null){
+                log.error("intento de insercion fallido");
                 ApiResponse respuesta = new ApiResponse(false,"No se pudo completar el proceso de inserción", json);
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(respuesta);
             }
+            log.info("nuevos datos de departamento ingresados"+ objDTO);
             ApiResponse respuesta = new ApiResponse(true, "Dato ingresado exitosamente", objDTO);
             return ResponseEntity.ok(respuesta);
         }catch (Exception e){
@@ -88,4 +91,56 @@ public class DepartamentosController {
         }
 
 }
+
+
+@DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse<DepartamentosDTO>> eliminarDepartamento(@PathVariable Long id){
+        try{
+            //se hace boolean porque la elminacion no retorna datos ademas de la respuesta de si o no se hizo
+            boolean respuesta= service.eliminarInfo(id);
+            if (respuesta){
+                ApiResponse<DepartamentosDTO> respuestaExitosa = new ApiResponse<>(true, "Dato con Id "+ id+"eliminado exitosamente", null);
+                return ResponseEntity.status(HttpStatus.NO_CONTENT).body(respuestaExitosa);
+            }
+        ApiResponse<DepartamentosDTO> respuestaNoRealizado= new ApiResponse<DepartamentosDTO>(false, "EL proceso de eliminacion no se pudo completar", null);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(respuestaNoRealizado);
+        }
+        catch (Exception e){
+            //se ponen dos veces los errores porque
+            //log es un mensaje que queda registrado en el historial del servidor
+            log.info("Error critico, consulte con el administrador");
+            e.printStackTrace();
+            ApiResponse<DepartamentosDTO> respuestaError = new ApiResponse<>(false,"Error insesperado, consulte con el administrador para solucionar el problema" + id, null);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(respuestaError);
+
+        }
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ApiResponse<DepartamentosDTO>> actualizarDepartamento(
+            @PathVariable Long id,
+            @Valid @RequestBody DepartamentosDTO dto
+    )
+    {
+       try {
+           DepartamentosDTO objdto = service.actualizarInfo(id, dto);
+           if (objdto == null) {
+               ApiResponse<DepartamentosDTO> respuestaNoRealizada = new ApiResponse<>(false
+                       , "no se pudo completar el proceso de actualizacion", null);
+               return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(respuestaNoRealizada);
+
+           }
+           //esto se ejecuta cuando el proceso si se completo
+           ApiResponse<DepartamentosDTO> respuestaExitosa = new ApiResponse<>(true, "Proceso Completado", objdto);
+           return ResponseEntity.ok(respuestaExitosa);
+       }
+       catch(Exception e){
+
+           log.info("Error critico, consulte con el administrador");
+           e.printStackTrace();
+           ApiResponse<DepartamentosDTO> respuestaError = new ApiResponse<>(false,"Error insesperado, consulte con el administrador para solucionar el problema" + id, null);
+           return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(respuestaError);
+
+       }
+    }
 }

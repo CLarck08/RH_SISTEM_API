@@ -14,5 +14,7 @@ public class JosueGuinea1AApplication {
                 System.setProperty(entry.getKey(), entry.getValue())
         );
         SpringApplication.run(JosueGuinea1AApplication.class, args);
+
+
 	}
 }

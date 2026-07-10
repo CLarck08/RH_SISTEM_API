@@ -74,4 +74,23 @@ public class DepartamentosService {
 
         return entidadOpcional.map(this::convertirADTO).orElse((null));
     }
+
+    public boolean eliminarInfo(Long id) {
+        //paso 1: verificar existencia del id
+        //paso 2: eliminar el registro
+        //paso 3 retornar true en caso exista o retornar false en ccaso no exista
+
+        if (repo.existsById(id)){
+            //paso 2
+            repo.deleteById(id);
+            //paso 3
+            return  true;
+        }
+        return false;
+    }
+
+    public DepartamentosDTO actualizarInfo(Long id, @Valid DepartamentosDTO dto) {
+
+    return null;
+    }
 }
